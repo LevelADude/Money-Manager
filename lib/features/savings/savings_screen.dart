@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -69,7 +70,7 @@ class SavingsScreen extends ConsumerWidget {
                     onPressed: () async {
                       final picked = await showDatePicker(
                         context: ctx,
-                        initialDate: date ?? DateTime.now(),
+                        initialDate: date ?? clock.now(),
                         firstDate: DateTime(2000),
                         lastDate: DateTime(2100),
                       );
@@ -156,7 +157,7 @@ class SavingsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final txs =
         ref.read(allTransactionsProvider).value ?? const <AppTransaction>[];
-    final now = DateTime.now();
+    final now = clock.now();
     var roundup = 0;
     for (final t in txs) {
       if (t.type != TransactionType.expense) continue;
@@ -322,7 +323,7 @@ class _GoalTile extends StatelessWidget {
 
     String? hint;
     if (!isPot && !goal.reached && goal.targetDate != null) {
-      final now = DateTime.now();
+      final now = clock.now();
       final monthsLeft =
           ((goal.targetDate!.year - now.year) * 12 +
                   (goal.targetDate!.month - now.month))

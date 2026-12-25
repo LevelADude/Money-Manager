@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Auswertungs-Zeitraum.
@@ -17,10 +18,10 @@ final periodFilterProvider = NotifierProvider<PeriodNotifier, StatsPeriod>(
 /// Bezugsdatum für die Statistik (welcher Tag/Woche/Monat/Jahr angezeigt wird).
 class StatsAnchorNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() => DateTime.now();
+  DateTime build() => clock.now();
 
   void shift(StatsPeriod p, int dir) => state = p.shifted(state, dir);
-  void reset() => state = DateTime.now();
+  void reset() => state = clock.now();
 }
 
 final statsAnchorProvider = NotifierProvider<StatsAnchorNotifier, DateTime>(

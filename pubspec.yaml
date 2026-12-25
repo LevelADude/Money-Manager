@@ -38,6 +38,9 @@ dependencies:
   flutter_riverpod: ^3.3.2
   go_router: ^17.3.0
   intl: ^0.20.2
+  # "Jetzt" für Seiten und Provider: clock.now() statt DateTime.now(), damit
+  # Tests das Datum festlegen können (withClock).
+  clock: ^1.1.2
   shared_preferences: ^2.5.5
   share_plus: ^13.1.0
   image: ^4.3.0

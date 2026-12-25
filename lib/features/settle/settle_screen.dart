@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,7 +37,7 @@ class SettleScreen extends ConsumerWidget {
         if (a.ownerId != null) a.ownerId!,
     }.toList();
 
-    final now = DateTime.now();
+    final now = clock.now();
     var total = 0;
     final spent = {for (final m in members) m: 0};
     for (final t in txs) {

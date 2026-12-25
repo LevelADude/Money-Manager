@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +45,7 @@ class AllTransactionsScreen extends ConsumerStatefulWidget {
 class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
   final _query = TextEditingController();
   _PeriodView _view = _PeriodView.month;
-  DateTime _anchor = DateTime.now();
+  DateTime _anchor = clock.now();
   String? _tagFilter;
 
   @override
@@ -245,7 +246,7 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
             (
               icon: Icons.today_outlined,
               label: l.today,
-              onPressed: () => setState(() => _anchor = DateTime.now()),
+              onPressed: () => setState(() => _anchor = clock.now()),
             ),
             (
               icon: Icons.picture_as_pdf_outlined,
