@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class Reminder {
 /// Sammelt offene Hinweise: fällige Daueraufträge, Budget-Warnungen,
 /// nahe Sparziel-Termine, fällige Reservierungen, überreservierte Konten.
 final remindersProvider = Provider<List<Reminder>>((ref) {
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   final localeCode = ref.watch(settingsProvider.select((s) => s.localeCode));
   final l = AppLocalizations(Locale(localeCode));
@@ -186,7 +187,7 @@ final streakProvider = Provider<({int days, bool bookedToday})>((ref) {
     for (final t in txs)
       DateTime(t.occurredOn.year, t.occurredOn.month, t.occurredOn.day),
   };
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   final bookedToday = daySet.contains(today);
   var cursor = bookedToday ? today : today.subtract(const Duration(days: 1));

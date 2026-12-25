@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/app_transaction.dart';
@@ -54,7 +55,7 @@ final monthlyTotalsProvider = Provider<List<MonthTotals>>((ref) {
   final convert = ref.watch(converterProvider);
   final curOf = ref.watch(accountCurrencyProvider);
   final base = ref.watch(settingsProvider.select((s) => s.baseCurrency));
-  final now = DateTime.now();
+  final now = clock.now();
   final months = [
     for (var i = 11; i >= 0; i--) DateTime(now.year, now.month - i, 1),
   ];
@@ -93,7 +94,7 @@ final netWorthHistoryProvider = Provider<List<({DateTime month, int cents})>>((
   final txs = ref.watch(personFilteredTransactionsProvider);
   final convert = ref.watch(converterProvider);
   final carryover = ref.watch(archivedCarryoverProvider);
-  final now = DateTime.now();
+  final now = clock.now();
   final result = <({DateTime month, int cents})>[];
   for (var i = 11; i >= 0; i--) {
     final monthEnd = DateTime(now.year, now.month - i + 1, 0);

@@ -371,7 +371,8 @@ umgesetzt:
 - **Daten:** CSV-Export/-Import, PDF-Export, JSON-Backup, **Archivierung
   alter Jahre** (verschlüsselt nach GitHub, s. o.), Offline-Cache
 - **Komfort & Privatsphäre:** zweisprachig **DE/EN**, Dark Mode + Akzentfarben,
-  App-Sperre (PIN), **Beträge verbergen** (Quick-Toggle), Suche,
+  App-Sperre (PIN), **Beträge verbergen** (Quick-Toggle), Suche mit Filtern (Betrag, Zeitraum,
+  Kategorie, Konto, Tag) und Kurzschreibweise wie `rewe unter 50 #urlaub`,
   Aktivitäts-Feed, Erinnerungen/Streak, Mehrwährung mit Wechselkursen,
   **Beleg-OCR** (nur Android, on-device)
 - **Plattformen:** Windows (.exe + signierte MSIX), Android (APK), Web

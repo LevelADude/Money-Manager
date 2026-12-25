@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -340,7 +341,7 @@ class _PeriodNavBar extends ConsumerWidget {
 
     // Ist der angezeigte Zeitraum der aktuelle? Dann kein „Vorblättern" in die
     // Zukunft und kein „Heute"-Knopf.
-    final now = DateTime.now();
+    final now = clock.now();
     final range = rangeFor(period, anchor, previous: false);
     final isCurrent =
         range == null ||

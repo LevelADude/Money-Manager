@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +10,6 @@ import '../../data/models/app_transaction.dart';
 import '../../data/models/category.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/bento.dart';
-import '../../shared/category_icons.dart';
 import '../../shared/data_refresh.dart';
 import '../../shared/hide_amounts_toggle.dart';
 import '../../shared/money.dart';
@@ -22,9 +22,12 @@ import '../currency/currency_providers.dart';
 // aus dem Start-Bundle heraus, geladen wird erst beim PDF-Export.
 import '../export/pdf_export.dart' deferred as pdf_export;
 import '../profile/profile_switcher.dart';
+import '../search/search_providers.dart';
+import '../search/search_query.dart';
 import '../settings/settings_providers.dart';
 import 'person_filter.dart';
 import 'transaction_providers.dart';
+import 'transaction_tile.dart';
 import '../../core/theme.dart';
 
 enum _PeriodView { day, week, month, year }
@@ -42,7 +45,7 @@ class AllTransactionsScreen extends ConsumerStatefulWidget {
 class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
   final _query = TextEditingController();
   _PeriodView _view = _PeriodView.month;
-  DateTime _anchor = DateTime.now();
+  DateTime _anchor = clock.now();
   String? _tagFilter;
 
   @override
@@ -181,7 +184,9 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
 
     final l = AppLocalizations.of(context);
     final (start, end) = _range();
-    final q = _query.text.trim().toLowerCase();
+    // Gleiche Suchsprache wie die Suchseite („rewe unter 50 #urlaub").
+    final query = SearchQuery.parse(_query.text);
+    final index = query.isEmpty ? null : ref.watch(searchIndexProvider);
 
     final filtered = txs.where((t) {
       if (t.occurredOn.isBefore(start) || !t.occurredOn.isBefore(end)) {
@@ -191,14 +196,9 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
           !t.tags.any((x) => x.toLowerCase() == _tagFilter!.toLowerCase())) {
         return false;
       }
-      if (q.isEmpty) return true;
-      final cat = t.categoryId == null ? '' : (catNames[t.categoryId] ?? '');
-      final acc = accountNames[t.accountId] ?? '';
-      return t.title.toLowerCase().contains(q) ||
-          t.note.toLowerCase().contains(q) ||
-          cat.toLowerCase().contains(q) ||
-          acc.toLowerCase().contains(q) ||
-          t.tags.any((x) => x.toLowerCase().contains(q));
+      if (index == null) return true;
+      final entry = index[t.id];
+      return entry != null && query.matches(entry);
     }).toList();
 
     // Summen und Gruppierung nach Tag in einem Durchlauf.
@@ -246,7 +246,7 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
             (
               icon: Icons.today_outlined,
               label: l.today,
-              onPressed: () => setState(() => _anchor = DateTime.now()),
+              onPressed: () => setState(() => _anchor = clock.now()),
             ),
             (
               icon: Icons.picture_as_pdf_outlined,
@@ -395,13 +395,28 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                           prefixIcon: const Icon(Icons.search),
                           border: pillBorder,
                           enabledBorder: pillBorder,
-                          suffixIcon: _query.text.isEmpty
-                              ? null
-                              : IconButton(
+                          suffixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_query.text.isNotEmpty)
+                                IconButton(
+                                  tooltip: l.searchClear,
                                   icon: const Icon(Icons.clear),
                                   onPressed: () =>
                                       setState(() => _query.clear()),
                                 ),
+                              IconButton(
+                                tooltip: l.searchAdvanced,
+                                icon: const Icon(Icons.tune),
+                                onPressed: () {
+                                  ref
+                                      .read(searchTextProvider.notifier)
+                                      .set(_query.text);
+                                  context.go('/more/search');
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -474,7 +489,7 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                                 BentoList(
                                   children: [
                                     for (final t in items)
-                                      _TxTile(
+                                      TransactionTile(
                                         tx: t,
                                         accountName:
                                             accountNames[t.accountId] ?? '',
@@ -498,89 +513,6 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                     ),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TxTile extends StatelessWidget {
-  const _TxTile({
-    required this.tx,
-    required this.accountName,
-    required this.category,
-    required this.categoryName,
-    required this.onTap,
-    required this.currency,
-    required this.wide,
-    this.hasSplit = false,
-  });
-
-  final AppTransaction tx;
-  final String accountName;
-  final Category? category;
-  final String? categoryName;
-  final VoidCallback onTap;
-  final String currency;
-
-  /// Breit: Kategorie und Konto als eigene Spalten statt in der Unterzeile.
-  final bool wide;
-  final bool hasSplit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final ink2 = Theme.of(context).colorScheme.onSurfaceVariant;
-    final income = tx.type == TransactionType.income;
-    final transfer = tx.type == TransactionType.transfer;
-    final extras = [if (hasSplit) l.splitLabel, for (final t in tx.tags) '#$t'];
-    final sub = [
-      if (!wide) ?categoryName,
-      if (!wide && accountName.isNotEmpty) accountName,
-      ...extras,
-    ].join('  ·  ');
-    final prefix = switch (tx.type) {
-      TransactionType.income => '+',
-      TransactionType.expense => '-',
-      TransactionType.transfer => '',
-    };
-    return BentoRow(
-      onTap: onTap,
-      leading: BentoGlyph(
-        child: transfer
-            ? const Icon(Icons.swap_horiz)
-            : category != null
-            ? categoryGlyph(category!, size: 22, color: ink2)
-            : Icon(income ? Icons.south_west : Icons.north_east),
-      ),
-      title: Text(
-        tx.title.isEmpty
-            ? (categoryName ?? l.transactionType(tx.type))
-            : tx.title,
-      ),
-      subtitle: sub.isEmpty ? null : Text(sub),
-      columns: wide ? [Text(categoryName ?? ''), Text(accountName)] : const [],
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (hasSplit)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Icon(Icons.call_split, size: 16, color: ink2),
-            ),
-          if (tx.receiptPath != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Icon(Icons.attach_file, size: 16, color: ink2),
-            ),
-          MoneyText(
-            tx.amountCents,
-            prefix: prefix,
-            currency: currency,
-            style: TextStyle(
-              color: income ? AppColors.of(context).income : null,
             ),
           ),
         ],

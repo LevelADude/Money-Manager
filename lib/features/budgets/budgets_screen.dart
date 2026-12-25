@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -256,7 +257,7 @@ class BudgetsScreen extends ConsumerWidget {
     final spent = ref.watch(spentByCategoryProvider(period));
     final overallSpent = ref.watch(periodExpenseTotalProvider(period));
     final allocated = ref.watch(allocatedBudgetCentsProvider);
-    final now = DateTime.now();
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final (_, periodEnd) = budgetPeriodWindow(period, now);
     final daysLeft = periodEnd.difference(today).inDays;

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -155,7 +156,7 @@ class ExportScreen extends ConsumerWidget {
       await pdf_export.loadLibrary();
       await pdf_export.shareTransactionsPdf(
         heading: l.pdfHeading,
-        periodLabel: l.pdfStatusLabel(rows.length, df.format(DateTime.now())),
+        periodLabel: l.pdfStatusLabel(rows.length, df.format(clock.now())),
         rows: rows,
         incomeText: formatCents(income),
         expenseText: formatCents(expense),

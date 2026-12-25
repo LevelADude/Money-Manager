@@ -1,6 +1,7 @@
 // Die vier Hauptscreens (Konten, Buchungen, Statistik, Mehr) mit
 // Beispieldaten: bauen in jeder Palette, schmal und breit, ohne Layout- oder
 // Laufzeitfehler, zeigen ihre Kacheln und nutzen Glas nur in der Navigation.
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _sizes = {'schmal': Size(390, 844), 'breit': Size(1280, 800)};
 const _palettes = [AppPalette.sage, AppPalette.emerald, AppPalette.dark];
 
+/// Fester Tag für Beispieldaten und Seiten, damit die Tests nicht vom heutigen
+/// Datum abhängen (Monatswechsel).
+final _now = DateTime(2026, 11, 15);
+
+/// Wie [testWidgets], aber `clock.now()` liefert in der ganzen App [_now].
+void _testScreen(String description, WidgetTesterCallback body) => testWidgets(
+  description,
+  (tester) => withClock(Clock.fixed(_now), () => body(tester)),
+);
+
 Future<void> _pump(
   WidgetTester tester,
   String route,
@@ -32,7 +43,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ...previewOverrides(prefs, now: DateTime(2026, 11, 15)),
+        ...previewOverrides(prefs, now: _now),
         if (!allPersons) personFilterProvider.overrideWith(_FixedPerson.new),
       ],
       child: PreviewApp(initialLocation: route, palette: palette),
@@ -83,7 +94,7 @@ void main() {
     for (final size in _sizes.entries) {
       final tag = '${palette.name}, ${size.key}';
 
-      testWidgets('Konten ($tag): Gesamtsaldo, Summen, Konten-Kacheln', (
+      _testScreen('Konten ($tag): Gesamtsaldo, Summen, Konten-Kacheln', (
         tester,
       ) async {
         await _pump(tester, '/', palette, size.value, allPersons: true);
@@ -97,7 +108,7 @@ void main() {
         _expectGlassOnlyInNavigation();
       });
 
-      testWidgets('Buchungen ($tag): Summen-Kacheln und Tageslisten', (
+      _testScreen('Buchungen ($tag): Summen-Kacheln und Tageslisten', (
         tester,
       ) async {
         await _pump(tester, '/transactions', palette, size.value);
@@ -119,7 +130,7 @@ void main() {
         _expectGlassOnlyInNavigation();
       });
 
-      testWidgets('Statistik ($tag): Kennzahlen und Diagramme in Kacheln', (
+      _testScreen('Statistik ($tag): Kennzahlen und Diagramme in Kacheln', (
         tester,
       ) async {
         await _pump(tester, '/statistics', palette, size.value);
@@ -134,7 +145,7 @@ void main() {
         _expectGlassOnlyInNavigation();
       });
 
-      testWidgets('Mehr ($tag): Einträge als gruppierte Kacheln', (
+      _testScreen('Mehr ($tag): Einträge als gruppierte Kacheln', (
         tester,
       ) async {
         await _pump(tester, '/more', palette, size.value);
@@ -147,7 +158,7 @@ void main() {
     }
   }
 
-  testWidgets('Buchungen: Suche filtert, Zeile öffnet die Buchung', (
+  _testScreen('Buchungen: Suche filtert, Zeile öffnet die Buchung', (
     tester,
   ) async {
     await _pump(tester, '/transactions', AppPalette.sage, _sizes['schmal']!);
@@ -160,7 +171,7 @@ void main() {
     expect(find.byType(TransactionFormScreen), findsOneWidget);
   });
 
-  testWidgets('Buchungen breit: Kategorie und Konto als eigene Spalten', (
+  _testScreen('Buchungen breit: Kategorie und Konto als eigene Spalten', (
     tester,
   ) async {
     await _pump(tester, '/transactions', AppPalette.sage, _sizes['breit']!);
@@ -170,7 +181,7 @@ void main() {
     expect((category.center.dy - title.center.dy).abs(), lessThan(12));
   });
 
-  testWidgets('Mehr: Tippen auf einen Eintrag navigiert', (tester) async {
+  _testScreen('Mehr: Tippen auf einen Eintrag navigiert', (tester) async {
     await _pump(tester, '/more', AppPalette.dark, _sizes['schmal']!);
     await tester.tap(find.text('Budgets'));
     await tester.pumpAndSettle();
@@ -178,7 +189,7 @@ void main() {
     expect(find.text('Gesamtbudget · Dieser Monat'), findsOneWidget);
   });
 
-  testWidgets('Export: Aktionen als Listen-Kachel, CSV-Vorschau als Kachel', (
+  _testScreen('Export: Aktionen als Listen-Kachel, CSV-Vorschau als Kachel', (
     tester,
   ) async {
     await _pump(tester, '/more/export', AppPalette.sage, _sizes['schmal']!);
@@ -200,7 +211,7 @@ void main() {
     );
   });
 
-  testWidgets('Import: falscher Kopf meldet den Status in einer Kachel', (
+  _testScreen('Import: falscher Kopf meldet den Status in einer Kachel', (
     tester,
   ) async {
     await _pump(tester, '/more/import', AppPalette.sage, _sizes['schmal']!);
@@ -212,7 +223,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Insights: Abschnitte als Listen-Kacheln, Umschalter wirkt', (
+  _testScreen('Insights: Abschnitte als Listen-Kacheln, Umschalter wirkt', (
     tester,
   ) async {
     await _pump(tester, '/more/insights', AppPalette.sage, _sizes['schmal']!);
@@ -224,7 +235,7 @@ void main() {
     expect(find.byType(BentoList), findsAtLeastNWidgets(1));
   });
 
-  testWidgets('Simulator: Eingaben ändern Überschuss und Vermögens-Kachel', (
+  _testScreen('Simulator: Eingaben ändern Überschuss und Vermögens-Kachel', (
     tester,
   ) async {
     await _pump(tester, '/more/simulator', AppPalette.dark, _sizes['schmal']!);
@@ -252,7 +263,7 @@ void main() {
     );
   });
 
-  testWidgets('Archiv-Einrichtung: Status in der Hinweis-Kachel', (
+  _testScreen('Archiv-Einrichtung: Status in der Hinweis-Kachel', (
     tester,
   ) async {
     await _pump(
@@ -271,7 +282,7 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
-  testWidgets('Budgets: Gesamtbudget, Verplant und zwei Listen-Kacheln', (
+  _testScreen('Budgets: Gesamtbudget, Verplant und zwei Listen-Kacheln', (
     tester,
   ) async {
     await _pump(tester, '/more/budgets', AppPalette.sage, _sizes['schmal']!);
@@ -287,7 +298,7 @@ void main() {
     expect(find.text('Budget setzen'), findsNWidgets(2));
   });
 
-  testWidgets('Sparziele: Kacheln mit Balken, erreichtes Ziel ohne Knopf', (
+  _testScreen('Sparziele: Kacheln mit Balken, erreichtes Ziel ohne Knopf', (
     tester,
   ) async {
     await _pump(tester, '/more/goals', AppPalette.dark, _sizes['breit']!);
@@ -298,7 +309,7 @@ void main() {
     expect(find.text('Einzahlen'), findsNWidgets(2));
   });
 
-  testWidgets('Schulden: Summe, Auslastung und Verlauf je Konto', (
+  _testScreen('Schulden: Summe, Auslastung und Verlauf je Konto', (
     tester,
   ) async {
     await _pump(tester, '/more/debts', AppPalette.emerald, _sizes['schmal']!);
@@ -313,7 +324,7 @@ void main() {
     expect(find.byType(BentoProgress), findsOneWidget);
   });
 
-  testWidgets('Planung: Verfügbar und Hochrechnung als Kacheln, Fixkosten', (
+  _testScreen('Planung: Verfügbar und Hochrechnung als Kacheln, Fixkosten', (
     tester,
   ) async {
     await _pump(tester, '/more/planning', AppPalette.sage, _sizes['schmal']!);
@@ -327,7 +338,7 @@ void main() {
     expect(find.byType(Card), findsNothing);
   });
 
-  testWidgets('Cashflow: Saldo und Tiefststand, Ereignisse als Liste', (
+  _testScreen('Cashflow: Saldo und Tiefststand, Ereignisse als Liste', (
     tester,
   ) async {
     await _pump(tester, '/more/cashflow', AppPalette.dark, _sizes['breit']!);
@@ -339,7 +350,7 @@ void main() {
     expect(find.byType(Card), findsNothing);
   });
 
-  testWidgets('Abrechnen: Summen, Salden und Ausgleich', (tester) async {
+  _testScreen('Abrechnen: Summen, Salden und Ausgleich', (tester) async {
     await _pump(tester, '/more/settle', AppPalette.emerald, _sizes['schmal']!);
     expect(tester.takeException(), isNull);
     expect(find.byType(BentoStat), findsNWidgets(2));
@@ -350,7 +361,7 @@ void main() {
     expect(find.byType(Card), findsNothing);
   });
 
-  testWidgets('Erinnerungen: Streak-Kachel und Hinweise als Liste', (
+  _testScreen('Erinnerungen: Streak-Kachel und Hinweise als Liste', (
     tester,
   ) async {
     await _pump(tester, '/more/reminders', AppPalette.sage, _sizes['schmal']!);
@@ -362,7 +373,7 @@ void main() {
     expect(find.byType(Card), findsNothing);
   });
 
-  testWidgets('Freigaben: Personen mit Umschalter, erhaltene als Liste', (
+  _testScreen('Freigaben: Personen mit Umschalter, erhaltene als Liste', (
     tester,
   ) async {
     await _pump(tester, '/more/sharing', AppPalette.emerald, _sizes['breit']!);
@@ -406,7 +417,7 @@ void main() {
     '/onboarding',
   ]) {
     for (final size in _sizes.entries) {
-      testWidgets('Unterseite $route (${size.key}) baut ohne Fehler', (
+      _testScreen('Unterseite $route (${size.key}) baut ohne Fehler', (
         tester,
       ) async {
         await _pump(tester, route, AppPalette.emerald, size.value);
@@ -422,7 +433,7 @@ void main() {
     ('/', 'Konten'),
     ('/transactions', 'Buchungen'),
   ]) {
-    testWidgets('Kopfzeile $route: Titel ganz, Menü nur schmal', (
+    _testScreen('Kopfzeile $route: Titel ganz, Menü nur schmal', (
       tester,
     ) async {
       await _pump(tester, route, AppPalette.sage, _sizes['schmal']!);
