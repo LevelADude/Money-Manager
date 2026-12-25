@@ -674,12 +674,55 @@ class AppLocalizations {
   String nextDuePrefix(String date) => _t('nächste: $date', 'next: $date');
 
   // ---- Suche ----
-  String get searchFieldHint => _t(
-    'Suchen (Titel, Notiz, Tag, Konto, Betrag) …',
-    'Search (title, note, tag, account, amount) …',
+  String get searchFieldHint =>
+      _t('Titel, Betrag, Kategorie, #Tag …', 'Title, amount, category, #tag …');
+  String get searchClear => _t('Eingabe löschen', 'Clear input');
+  String get searchAdvanced =>
+      _t('Suche über alle Zeiträume mit Filtern', 'Search all time, filters');
+  String get searchFilter => _t('Filter', 'Filters');
+  String get searchFilterReset => _t('Zurücksetzen', 'Reset');
+  String get searchFilterRemove => _t('Filter entfernen', 'Remove filter');
+  String searchShowHits(int n) => switch (n) {
+    0 => _t('Keine Treffer', 'No results'),
+    1 => _t('1 Treffer anzeigen', 'Show 1 result'),
+    _ => _t('$n Treffer anzeigen', 'Show $n results'),
+  };
+  String searchHits(int n) =>
+      _t('$n Treffer', n == 1 ? '$n result' : '$n results');
+  String get searchType => _t('Art', 'Type');
+  String get searchTransfers => _t('Überträge', 'Transfers');
+  String get searchPeriod => _t('Zeitraum', 'Period');
+  String get searchLast7Days => _t('Letzte 7 Tage', 'Last 7 days');
+  String get searchLastMonth => _t('Letzter Monat', 'Last month');
+  String get searchLastYear => _t('Letztes Jahr', 'Last year');
+  String get searchFrom => _t('Von', 'From');
+  String get searchTo => _t('Bis', 'To');
+  String searchAmountIn(String symbol) =>
+      _t('Betrag in $symbol', 'Amount in $symbol');
+  String get searchWithReceipt => _t('Mit Beleg', 'With receipt');
+  String get searchWithNote => _t('Mit Notiz', 'With note');
+  String get searchMoreFilters => _t('Weitere', 'More');
+  String searchFromValue(String v) => _t('ab $v', 'from $v');
+  String searchToValue(String v) => _t('bis $v', 'up to $v');
+  String get searchSort => _t('Sortieren', 'Sort');
+  String get searchSortNewest => _t('Neueste zuerst', 'Newest first');
+  String get searchSortOldest => _t('Älteste zuerst', 'Oldest first');
+  String get searchSortHighest => _t('Höchster Betrag', 'Highest amount');
+  String get searchSortLowest => _t('Niedrigster Betrag', 'Lowest amount');
+  String get searchTips => _t('So kannst du suchen', 'How to search');
+
+  /// Beispiele zum Antippen: (Eingabe, Bedeutung).
+  List<(String, String)> get searchExamples => [
+    (_t('unter 500', 'under 500'), _t('Betragsgrenze', 'Amount limit')),
+    (_t('5 bis 20', '5 to 20'), _t('Betragsspanne', 'Amount range')),
+    ('12,50', _t('Genau dieser Betrag', 'Exactly this amount')),
+    ('-12', _t('Ausgaben von 12,00 bis 12,99', 'Expenses from 12.00 to 12.99')),
+    ('12.2026', _t('Buchungen aus einem Monat', 'Transactions in a month')),
+  ];
+  String get searchTipsMore => _t(
+    'Mehrere Wörter engen ein. #Tag sucht nur in Tags, -Wort schließt aus, "zwei Wörter" sucht die genaue Folge.',
+    'Several words narrow the search. #tag searches tags only, -word excludes, "two words" finds the exact phrase.',
   );
-  String get enterSearchTerm =>
-      _t('Suchbegriff eingeben.', 'Enter a search term.');
   String get noResults => _t('Keine Treffer.', 'No results.');
 
   // ---- Erinnerungen ----
