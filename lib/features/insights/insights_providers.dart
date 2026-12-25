@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -104,7 +105,7 @@ final localInsightsProvider = Provider<List<Insight>>((ref) {
   String nameOf(String? id) =>
       id == null ? l.insNoCategory : (catName[id] ?? l.insCategoryFallback);
 
-  final now = DateTime.now();
+  final now = clock.now();
   final monthStart = DateTime(now.year, now.month, 1);
   final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 

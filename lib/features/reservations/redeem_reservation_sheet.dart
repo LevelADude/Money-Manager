@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../../shared/bento.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +62,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     );
     _title = TextEditingController(text: r.name);
     _categoryId = r.categoryId;
-    final now = DateTime.now();
+    final now = clock.now();
     _date = DateTime(now.year, now.month, now.day);
     // Wiederkehrende Rücklage mit erreichter Fälligkeit: nächster Termin ein
     // Jahr später vorschlagen (typisch: jährliche Zahlung). Anpassbar.

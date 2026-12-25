@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,7 @@ class _ReservationFormScreenState extends ConsumerState<ReservationFormScreen> {
   void initState() {
     super.initState();
     _accountId = widget.accountId;
-    final now = DateTime.now();
+    final now = clock.now();
     _topupStart = advanceDate(
       DateTime(now.year, now.month, now.day),
       IntervalUnit.month,
@@ -365,7 +366,7 @@ class _ReservationFormScreenState extends ConsumerState<ReservationFormScreen> {
                                       setState(() => _dueOn = null),
                                 ),
                           onTap: () async {
-                            final now = DateTime.now();
+                            final now = clock.now();
                             final picked = await _pickDate(
                               _dueOn ??
                                   DateTime(now.year, now.month + 1, now.day),

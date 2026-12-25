@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   TextEditingController? _titleCtrl;
   String? _accountId;
   TransactionType _type = TransactionType.expense;
-  DateTime _date = DateTime.now();
+  DateTime _date = clock.now();
   String? _categoryId;
   String? _transferTargetId;
   bool _saving = false;

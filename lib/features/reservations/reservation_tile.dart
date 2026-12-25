@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -35,7 +36,7 @@ class ReservationTile extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final r = reservation;
     final df = DateFormat('dd.MM.yyyy');
-    final now = DateTime.now();
+    final now = clock.now();
     final days = r.daysUntilDue(now);
     final dueColor = days == null
         ? null

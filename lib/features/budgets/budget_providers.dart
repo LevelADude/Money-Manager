@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/local/app_cache.dart';
@@ -104,7 +105,7 @@ final periodExpenseTotalProvider = Provider.family<int, BudgetPeriod>((
   final convert = ref.watch(converterProvider);
   final curOf = ref.watch(accountCurrencyProvider);
   final base = ref.watch(settingsProvider.select((s) => s.baseCurrency));
-  final (start, end) = budgetPeriodWindow(period, DateTime.now());
+  final (start, end) = budgetPeriodWindow(period, clock.now());
   var total = 0;
   for (final t in txs) {
     if (t.type != TransactionType.expense) continue;
@@ -125,7 +126,7 @@ final spentByCategoryProvider = Provider.family<Map<String, int>, BudgetPeriod>(
     final convert = ref.watch(converterProvider);
     final curOf = ref.watch(accountCurrencyProvider);
     final base = ref.watch(settingsProvider.select((s) => s.baseCurrency));
-    final (start, end) = budgetPeriodWindow(period, DateTime.now());
+    final (start, end) = budgetPeriodWindow(period, clock.now());
     final map = <String, int>{};
     for (final t in txs) {
       if (t.type != TransactionType.expense) continue;

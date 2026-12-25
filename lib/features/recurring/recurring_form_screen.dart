@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +45,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   List<Account> _accountsCache = const [];
   List<Category> _allCatsCache = const [];
   IntervalUnit _unit = IntervalUnit.month;
-  DateTime _nextDue = DateTime.now();
+  DateTime _nextDue = clock.now();
   DateTime? _endDate;
   bool _saving = false;
   bool _prefilled = false;

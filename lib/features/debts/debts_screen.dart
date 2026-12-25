@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,7 +111,7 @@ class _DebtTile extends StatelessWidget {
     final debt = current < 0 ? -current : 0;
 
     // Restschuld-Verlauf: Saldo zum Monatsende der letzten 12 Monate.
-    final now = DateTime.now();
+    final now = clock.now();
     final series = <int>[];
     for (var i = 11; i >= 0; i--) {
       final monthEnd = DateTime(now.year, now.month - i + 1, 0);
