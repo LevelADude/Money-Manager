@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -280,10 +281,7 @@ class _FilterBar extends StatelessWidget {
       for (final (label, next) in [
         (l.expenses, f.copyWith(types: {TransactionType.expense})),
         (l.income, f.copyWith(types: {TransactionType.income})),
-        for (final (label, from, to) in searchPeriods(
-          l,
-          DateTime.now(),
-        ).skip(2))
+        for (final (label, from, to) in searchPeriods(l, clock.now()).skip(2))
           (label, f.copyWith(from: () => from, to: () => to)),
         (l.noCategory, f.copyWith(withoutCategory: true)),
         (l.searchWithReceipt, f.copyWith(withReceipt: true)),

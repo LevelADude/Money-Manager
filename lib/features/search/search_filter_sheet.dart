@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -84,7 +85,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
       context: context,
       initialDate:
           (from ? _filter.from ?? _filter.to : _filter.to ?? _filter.from) ??
-          DateTime.now(),
+          clock.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
@@ -191,7 +192,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   _Section(l.searchPeriod, [
                     for (final (label, from, to) in searchPeriods(
                       l,
-                      DateTime.now(),
+                      clock.now(),
                     ))
                       chip(label, f.from == from && f.to == to, () {
                         final on = f.from == from && f.to == to;
